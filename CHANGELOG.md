@@ -4,8 +4,23 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+### Added
+- Knob: drag around the knob drawing to turn it (one notch per 15°, clockwise turns up), like the mouse wheel. Clicking it without turning does the Press action when the app can do it itself (the mutes, the microphone and Switch output).
+
 ### Changed
 - Knob, linked outputs: when none of the linked outputs is connected (for example, the headphones were unplugged), turning and pressing control the Windows output instead of doing nothing. The linked outputs stay saved and work again when one comes back. The Knob screen shows which output it controls and lists the disconnected ones apart, under "Not connected"; an output that was linked once stays there even after unlinking it, so it can be linked again.
+- One segmented control across the app (Knob step, Lighting style and direction, Screen fit, side strip sync, profile picker), and Lighting's Keys / Side strip switch is now a pair of text tabs.
+- The settings and window buttons use the same icon style as the rest of the app.
+- Gray text darkens when the background opacity is low, so it stays readable over dark windows behind the app.
+- Page content fades out as it scrolls under the window buttons, and the scrollbar starts below them.
+
+### Fixed
+- Pages showed a scrollbar with nothing below: a closed dropdown list still counted toward the page's height, and the keyboard drawing behind Knob and Screen could keep a taller height than the page.
+- A dropdown list that fit neither below nor above its button ran past the page; the page now scrolls just enough to show it all.
+- The battery stayed on "reading" on 2.4G when the keyboard answered 0; after 5 tries it shows "Battery: unknown". The 2.4G icon's top arc is no longer cut off.
+- A dark edge showed around the Knob page's scale when arriving from another section.
 
 ## [1.1.1] - 2026-12-11
 
@@ -38,7 +53,8 @@ First public release.
 - Update notice: checks the latest GitHub release once per launch (can be turned off).
 - Per-user NSIS installer that downloads WebView2 when needed.
 
-[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/P0sseid0n/k86-studio/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.0.0...v1.0.1
