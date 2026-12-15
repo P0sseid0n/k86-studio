@@ -4,6 +4,9 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Fixed
+- Start with Windows: turning K86 off in Settings › Apps › Startup (or Task Manager) now shows as off in the app, and turning it back on in the app clears that, so Windows starts it again at sign-in. The app read that flag from the wrong registry key.
+
 ## [1.2.1] - 2026-12-15
 
 ### Fixed
