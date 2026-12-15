@@ -4,6 +4,8 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-15
+
 ### Fixed
 - Knob set to Scroll: the knob drawing now turns with the physical knob, also with the window out of focus. The keyboard scrolls on its own, so the app didn't see those turns before.
 
@@ -56,7 +58,8 @@ First public release.
 - Update notice: checks the latest GitHub release once per launch (can be turned off).
 - Per-user NSIS installer that downloads WebView2 when needed.
 
-[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/P0sseid0n/k86-studio/compare/v1.0.1...v1.1.0
