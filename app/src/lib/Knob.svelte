@@ -109,6 +109,39 @@
     gestoKnob(K.giro, d);
   }
 
+  // click and turn the drawing like a wheel: clockwise turns up, counterclockwise turns down.
+  // Each PASSO_GRAUS around the center is one notch, the same 15° the drawing turns per notch.
+  const PASSO_GRAUS = 15;
+  let arrasto = $state(null);
+  function angulo(e) {
+    // knob center in the drawing: (90, 88) in the viewBox that starts at 12 and is 156 wide
+    const r = arrasto.caixa;
+    const dx = e.clientX - (r.left + r.width * 78 / 156), dy = e.clientY - (r.top + r.height * 76 / 156);
+    // too close to the center the angle jumps around: ignore
+    return Math.hypot(dx, dy) < 12 ? null : Math.atan2(dy, dx) * 180 / Math.PI;
+  }
+  function pegar(e) {
+    if (off || !giroVolume || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    arrasto = { caixa: e.currentTarget.getBoundingClientRect(), a: null, resto: 0 };
+    arrasto.a = angulo(e);
+  }
+  function arrastar(e) {
+    if (!arrasto) return;
+    const a = angulo(e);
+    if (a === null) return;
+    if (arrasto.a !== null) arrasto.resto += ((a - arrasto.a + 540) % 360) - 180;
+    arrasto.a = a;
+    while (Math.abs(arrasto.resto) >= PASSO_GRAUS) {
+      const d = Math.sign(arrasto.resto);
+      arrasto.resto -= d * PASSO_GRAUS;
+      gesto(d > 0 ? 'right' : 'left');
+      gestoKnob(K.giro, d);
+    }
+  }
+  function soltar() { arrasto = null; }
+
   $effect(() => { S.perfil; if (S.conn !== 'off') lerKnob(); });
 
   onMount(() => {
@@ -138,7 +171,9 @@
 <div class="mx-auto flex w-full max-w-[720px] flex-col gap-6" transition:abrir>
   <!-- Snapshot: the knob and what it controls now -->
   <section class="flex items-center justify-center gap-6" aria-label="Knob now">
-    <div class="knob-btn" class:gira={giroVolume} onwheel={roda} title={giroVolume ? 'Turn the mouse wheel here to turn the knob' : undefined}>
+    <div class="knob-btn" class:gira={giroVolume} class:arrastando={arrasto} onwheel={roda}
+         onpointerdown={pegar} onpointermove={arrastar} onpointerup={soltar} onpointercancel={soltar} onlostpointercapture={soltar}
+         title={giroVolume ? 'Drag around or turn the mouse wheel here to turn the knob' : undefined}>
       <svg class="knob-art" viewBox="12 12 156 156" width="156" height="156" aria-hidden="true">
         <g class="escala" class:mudo={alvo.mudo} stroke-linecap="round">
           {#each MARCAS as [x1, y1, x2, y2], i}<line {x1} {y1} {x2} {y2} class:lit={i <= acesas}/>{/each}
@@ -267,7 +302,8 @@
 <style>
   /* the K86 knob, solid like the keyboard drawing (Light finish) */
   .knob-btn { border-radius: 999px; flex: none; }
-  .knob-btn.gira { cursor: ns-resize; }
+  .knob-btn.gira { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .knob-btn.arrastando { cursor: grabbing; }
   .knob-art { display: block; filter: drop-shadow(0 6px 10px rgba(15,23,42,.08)); }
   .body { transform-box: fill-box; transform-origin: center; }
   .press { transition: transform .09s var(--ease); transform-box: fill-box; transform-origin: center; }
