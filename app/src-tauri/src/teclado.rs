@@ -120,6 +120,8 @@ pub struct Estado {
     pub sub: String,
     pub firmware: Option<String>,
     pub bateria: Option<u8>,
+    /// the keyboard kept answering 0 for the battery: no level to show
+    pub bateria_desconhecida: bool,
     pub perfil: u8, // 1..4
     pub win: bool,
     pub wasd: bool,
@@ -134,7 +136,7 @@ pub struct Estado {
 impl Estado {
     fn vazio(conn: &str, sub: &str) -> Self {
         Self {
-            conn: conn.into(), sub: sub.into(), firmware: None, bateria: None, perfil: 1,
+            conn: conn.into(), sub: sub.into(), firmware: None, bateria: None, bateria_desconhecida: false, perfil: 1,
             win: false, wasd: false, ledoff: false, eco: false, caps: caps_ligado(),
             luz: Luz { modo: 1, vel: 4, brilho: 4, opcao: 7, rgb: [180, 180, 180] },
             lateral: Luz { modo: 1, vel: 4, brilho: 4, opcao: 7, rgb: [255, 255, 255] },
@@ -432,6 +434,7 @@ pub struct Trabalhador {
     mapas: HashMap<u8, Vec<u8>>,
     prox_busca: Instant,
     prox_bateria: Instant,
+    tentativas_bateria: u8,
     prox_sinc: Instant,
     caps: Option<bool>,
 }
@@ -506,11 +509,12 @@ impl Trabalhador {
         let agora = Instant::now();
         let sem_fio = self.link.as_ref().map(|l| l.nome() != "cabo").unwrap_or(false);
         if sem_fio && agora >= self.prox_bateria {
-            self.prox_bateria = agora + Duration::from_secs(60);
+            let antes = self.c.estado.lock().unwrap().clone();
             if let Some(b) = self.ler(&[131]) {
-                let mudou = { let mut e = self.c.estado.lock().unwrap(); let m = b[1] != 0 && e.bateria != Some(b[1]); if m { e.bateria = Some(b[1]); } m };
-                if mudou { (self.c.emitir)(json!({ "t": "estado", "estado": self.c.estado() })); }
+                if b[1] != 0 { let mut e = self.c.estado.lock().unwrap(); e.bateria = Some(b[1]); e.bateria_desconhecida = false; }
             }
+            self.prox_bateria = agora + self.espera_bateria();
+            if *self.c.estado.lock().unwrap() != antes { (self.c.emitir)(json!({ "t": "estado", "estado": self.c.estado() })); }
         }
         // an event can get lost: reread from time to time
         if agora >= self.prox_sinc && !self.c.flash.lock().unwrap().gravando {
@@ -649,10 +653,21 @@ impl Trabalhador {
         }
         if nome != "cabo" {
             if let Some(b) = self.ler(&[131]) { if b[1] != 0 { self.c.estado.lock().unwrap().bateria = Some(b[1]); } }
-            self.prox_bateria = Instant::now() + Duration::from_secs(60);
+            self.tentativas_bateria = 0;
+            self.prox_bateria = Instant::now() + self.espera_bateria();
         }
         self.ler_opcoes(); self.ler_luz(); self.ler_perfil();
         self.prox_sinc = Instant::now() + Duration::from_secs(20);
+    }
+
+    /// The first battery read after reconnecting is 0 (PROTOCOL.md §16): retry soon, a few times, until a real value arrives.
+    /// The keyboard can also keep answering 0; then go back to once a minute (frequent reads keep it from sleeping).
+    fn espera_bateria(&mut self) -> Duration {
+        let mut e = self.c.estado.lock().unwrap();
+        if e.bateria.is_some() { return Duration::from_secs(60); }
+        if self.tentativas_bateria >= 5 { e.bateria_desconhecida = true; return Duration::from_secs(60); }
+        self.tentativas_bateria += 1;
+        Duration::from_secs(3)
     }
 
     fn mapa(&mut self, perfil: u8, novo: bool) -> Option<Vec<u8>> {
@@ -1023,7 +1038,7 @@ impl K86 {
         });
         let t = Trabalhador {
             c: c.clone(), link: None, mapas: HashMap::new(),
-            prox_busca: Instant::now(), prox_bateria: Instant::now(), prox_sinc: Instant::now(), caps: None,
+            prox_busca: Instant::now(), prox_bateria: Instant::now(), tentativas_bateria: 0, prox_sinc: Instant::now(), caps: None,
         };
         thread::Builder::new().name("k86".into()).spawn(move || t.laco(rx)).unwrap();
         Self { c }

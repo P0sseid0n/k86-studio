@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 
 export const S = $state({
-  conn: 'off', sub: '', firmware: null, bateria: null, perfil: 1,
+  conn: 'off', sub: '', firmware: null, bateria: null, bateria_desconhecida: false, perfil: 1,
   win: false, wasd: false, ledoff: false, eco: false, caps: false,
   luz: { modo: 1, vel: 4, brilho: 4, opcao: 7, rgb: [180, 180, 180] },
   lateral: { modo: 1, vel: 4, brilho: 4, opcao: 7, rgb: [255, 255, 255] },
