@@ -255,6 +255,9 @@ function assentar({ copia, partes, vb }, sec, pg, main, ref) {
   if (partes.moldura) partes.moldura.style.transition = 'opacity .4s';
   // animate: the page changed view (gallery ↔ Screen editor) and the camera goes to the new place
   const ajustar = (animar = false) => {
+    // measured with the box collapsed: it sits inside the page, so pg.scrollHeight counts its own height and
+    // it would only ever grow (a dropdown or a notice that made the page taller once left empty scrolling behind)
+    caixa.style.height = '0px';
     caixa.style.height = `${pg.scrollHeight}px`;
     let F = null;
     try { F = enquadrar(sec, pg, contexto(main, ref)); } catch {}
