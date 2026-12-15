@@ -4,6 +4,8 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-15
+
 ### Fixed
 - Start with Windows: turning K86 off in Settings › Apps › Startup (or Task Manager) now shows as off in the app, and turning it back on in the app clears that, so Windows starts it again at sign-in. The app read that flag from the wrong registry key.
 
@@ -61,7 +63,8 @@ First public release.
 - Update notice: checks the latest GitHub release once per launch (can be turned off).
 - Per-user NSIS installer that downloads WebView2 when needed.
 
-[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.0...v1.1.1
