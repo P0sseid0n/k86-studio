@@ -141,11 +141,18 @@
   .pick-list { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; min-width: 100%; width: max-content; padding: 4px; margin: 0; list-style: none;
                background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
                box-shadow: 0 12px 32px -8px rgba(15,23,42,.18), 0 2px 6px -2px rgba(15,23,42,.08);
-               opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: top left; visibility: hidden; pointer-events: none;
-               transition: opacity .16s var(--ease), transform .18s var(--ease), visibility 0s .18s; }
-  .open .pick-list { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .16s var(--ease), transform .18s var(--ease); }
+               opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: top left; pointer-events: none;
+               /* closed it leaves the layout (display: none, after the fade): only hidden, it still counted in the page's
+                  scrollable area, and a list below a button near the bottom left scrolling with nothing there */
+               display: none; transition: opacity .16s var(--ease), transform .18s var(--ease), display .18s allow-discrete; }
+  .open .pick-list { display: block; opacity: 1; transform: none; pointer-events: auto; transition: opacity .16s var(--ease), transform .18s var(--ease); }
   .pick-list.up { top: auto; bottom: calc(100% + 6px); transform-origin: bottom left; transform: translateY(4px) scale(.98); }
   .open .pick-list.up { transform: none; }
+  /* the first frame of the opening, now that the list comes from display: none */
+  @starting-style {
+    .open .pick-list { opacity: 0; transform: translateY(-4px) scale(.98); }
+    .open .pick-list.up { transform: translateY(4px) scale(.98); }
+  }
   .pick-list:focus { outline: none; }
   .pick-list [role="group"] + [role="group"] { margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0; }
   .grp { padding: 6px 10px 2px; font-size: 13px; font-weight: 600; color: #475569; }
