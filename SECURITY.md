@@ -9,6 +9,7 @@ K86 Studio needs a few powerful Windows features. This is the full list, so noth
 | Raw HID access to the keyboard | To send commands and read events. Only devices with VID `3151` are opened | `hid.rs`, `teclado.rs` |
 | Low-level keyboard hook (`WH_KEYBOARD_LL`) | **Only while "Lock keys" is on**, to block every key until you unlock with the mouse. The pressed keys go to the on-screen drawing and nowhere else. The hook is removed when you unlock or the app exits | `bloqueio.rs` |
 | Audio loopback capture | **Only in Music mode**, to turn the PC's sound into the keyboard's 32 light bars. The audio is analyzed in memory and never stored or sent | `musica.rs` |
+| Raw Input for the mouse wheel | So the knob drawing follows the knob when it is set to Scroll (the keyboard scrolls on its own). Wheels from other devices are ignored, and nothing is stored or sent | `rodinha.rs` |
 | Core Audio control | Knob actions: volumes, mute, default output | `audio.rs` |
 | Simulated volume keys | So Windows shows its volume flyout when the knob changes the volume | `audio.rs` |
 | Registry `HKCU\…\Run` | Only when "Start with Windows" is on | `inicio.rs` |

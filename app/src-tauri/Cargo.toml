@@ -27,6 +27,8 @@ windows-sys = { version = "0.101", features = [
   "Win32_Storage_FileSystem",
   "Win32_System_IO",
   "Win32_UI_Input_KeyboardAndMouse",
+  # knob turns done by the keyboard itself (rodinha.rs)
+  "Win32_UI_Input",
   # key lock mode: keyboard hook (bloqueio.rs)
   "Win32_UI_WindowsAndMessaging",
   "Win32_System_LibraryLoader",

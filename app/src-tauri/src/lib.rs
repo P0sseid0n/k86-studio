@@ -6,6 +6,7 @@ mod hid;
 mod inicio;
 mod knob;
 mod musica;
+mod rodinha;
 mod bloqueio;
 mod teclado;
 mod tela;
@@ -507,6 +508,9 @@ pub fn run() {
             let hm = app.handle().clone();
             app.manage(musica::Musica::iniciar(pasta.join("musica.json"), k.clone(), move |ev: Value| { let _ = hm.emit("k86", ev); }));
             app.manage(k);
+            // knob turns the keyboard does itself (Scroll): only the drawing follows them
+            let hr = app.handle().clone();
+            rodinha::iniciar(move |ev: Value| { let _ = hr.emit("k86", ev); });
             bandeja::criar(app.handle())?;
             inicio::conferir_caminho();
             // opened by Windows at sign-in: stays in the tray only (the window starts hidden in tauri.conf.json)

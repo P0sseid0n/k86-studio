@@ -4,6 +4,9 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Fixed
+- Knob set to Scroll: the knob drawing now turns with the physical knob, also with the window out of focus. The keyboard scrolls on its own, so the app didn't see those turns before.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added
