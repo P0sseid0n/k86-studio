@@ -135,7 +135,8 @@ export async function escolherApp(app) {
   if (!r?.ok) K.app = antes;
 }
 
-export function gestoKnob(acao, dir) { invoke('knob_gesto', { acao, dir }).catch(() => {}); }
+// resolves once the PC did the action
+export function gestoKnob(acao, dir) { return invoke('knob_gesto', { acao, dir }).catch(() => {}); }
 
 async function enviar(chave, campo, valor, chamada) {
   const antes = S[campo];

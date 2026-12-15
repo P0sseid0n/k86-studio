@@ -127,15 +127,21 @@
     // too close to the center the angle jumps around: ignore
     return Math.hypot(dx, dy) < 12 ? null : Math.atan2(dy, dx) * 180 / Math.PI;
   }
+  // a click without turning does the Press action, for the ones the app itself can do
+  // (play, next track and light effect are keyboard codes: the app has no way to do them)
+  const clicavel = $derived(K.aperto === 'windowsMute' || apertoApp);
   function pegar(e) {
-    if (off || !giroVolume || e.button !== 0) return;
+    if (off || (!giroVolume && !clicavel) || e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    arrasto = { caixa: e.currentTarget.getBoundingClientRect(), a: null, resto: 0 };
+    arrasto = { caixa: e.currentTarget.getBoundingClientRect(), a: null, resto: 0, x: e.clientX, y: e.clientY, girou: false };
     arrasto.a = angulo(e);
   }
   function arrastar(e) {
     if (!arrasto) return;
+    // moving past a few pixels is a turn, not a click
+    if (Math.hypot(e.clientX - arrasto.x, e.clientY - arrasto.y) > 4) arrasto.girou = true;
+    if (!giroVolume) return;
     const a = angulo(e);
     if (a === null) return;
     if (arrasto.a !== null) arrasto.resto += ((a - arrasto.a + 540) % 360) - 180;
@@ -147,7 +153,37 @@
       gestoKnob(K.giro, d);
     }
   }
-  function soltar() { arrasto = null; }
+  function soltar(e) {
+    if (arrasto && e.type === 'pointerup' && !arrasto.girou && clicavel) clicar();
+    arrasto = null;
+  }
+
+  // quick repeated clicks: each one animates and acts at once. While the PC is still doing an
+  // action, the clicks that arrive wait and, when it is done, go as their end result only:
+  // mutes are toggles, so an even count does nothing; "Switch output" goes round the linked
+  // outputs, so only the remainder of a full turn counts.
+  let cliques = { n: 0, acao: null, ocupado: false };
+  function clicar() {
+    gesto('press');
+    if (cliques.acao !== K.aperto) cliques.n = 0;
+    cliques.acao = K.aperto;
+    cliques.n++;
+    if (!cliques.ocupado) enviarCliques();
+  }
+  async function enviarCliques() {
+    cliques.ocupado = true;
+    while (cliques.n) {
+      const { n, acao } = cliques;
+      cliques.n = 0;
+      const vezes = acao === 'nextOutput' ? (ligadas.length > 1 ? n % ligadas.length : Math.min(n, 1)) : n % 2;
+      for (let i = 0; i < vezes; i++) {
+        // the app's own volume keys (Windows mute) must not animate the press again
+        ultimoGesto = Date.now();
+        await gestoKnob(acao, 0);
+      }
+    }
+    cliques.ocupado = false;
+  }
 
   $effect(() => { S.perfil; if (S.conn !== 'off') lerKnob(); });
 
@@ -178,9 +214,9 @@
 <div class="mx-auto flex w-full max-w-[720px] flex-col gap-6" transition:abrir>
   <!-- Snapshot: the knob and what it controls now -->
   <section class="flex items-center justify-center gap-6" aria-label="Knob now">
-    <div class="knob-btn" class:gira={giroVolume} class:arrastando={arrasto} onwheel={roda}
+    <div class="knob-btn" class:gira={giroVolume} class:clica={clicavel} class:arrastando={arrasto} onwheel={roda}
          onpointerdown={pegar} onpointermove={arrastar} onpointerup={soltar} onpointercancel={soltar} onlostpointercapture={soltar}
-         title={giroVolume ? 'Drag around or turn the mouse wheel here to turn the knob' : undefined}>
+         title={[giroVolume && 'Drag around or turn the mouse wheel here to turn the knob', clicavel && 'Click to press it'].filter(Boolean).join('. ') || undefined}>
       <svg class="knob-art" viewBox="12 12 156 156" width="156" height="156" aria-hidden="true">
         <g class="escala" class:mudo={alvo.mudo} stroke-linecap="round">
           {#each MARCAS as [x1, y1, x2, y2], i}<line {x1} {y1} {x2} {y2} class:lit={i <= acesas}/>{/each}
@@ -329,6 +365,7 @@
 <style>
   /* the K86 knob, solid like the keyboard drawing (Light finish) */
   .knob-btn { border-radius: 999px; flex: none; }
+  .knob-btn.clica { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
   .knob-btn.gira { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .knob-btn.arrastando { cursor: grabbing; }
   .knob-art { display: block; filter: drop-shadow(0 6px 10px rgba(15,23,42,.08)); }

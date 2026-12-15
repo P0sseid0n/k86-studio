@@ -180,9 +180,11 @@ fn knob_ligar(kn: Est<'_, Knob>, id: String, ligada: bool) -> Value {
     json!({ "ligadas": c.ligadas, "conhecidas": c.conhecidas })
 }
 
-/// Mouse wheel over the knob drawing: does the same action as the gesture.
+/// Mouse wheel, drag or click on the knob drawing: does the same action as the gesture.
+/// Returns once the action is done, so the screen can hold quick repeated clicks back
+/// instead of piling them up in the audio queue.
 #[tauri::command]
-fn knob_gesto(k: Est<'_, K86>, kn: Est<'_, Knob>, a: Est<'_, Audio>, acao: String, dir: i32) {
+async fn knob_gesto(k: Est<'_, K86>, kn: Est<'_, Knob>, a: Est<'_, Audio>, acao: String, dir: i32) -> Result<(), ()> {
     let p = perfil_atual(&k);
     let (passo, ligadas, app) = {
         let c = kn.cfg.lock().unwrap();
@@ -192,6 +194,11 @@ fn knob_gesto(k: Est<'_, K86>, kn: Est<'_, Knob>, a: Est<'_, Audio>, acao: Strin
     // for Windows volume, the step is Windows' own (2%)
     let passo = if acao == "windows" { 2 } else { passo };
     kn.acao(&a, &acao, dir.signum() * passo, ligadas, app);
+    // the audio queue runs in order: this answers right after the action
+    let (tx, rx) = std::sync::mpsc::channel();
+    a.fazer(move |_| { let _ = tx.send(()); });
+    bloqueante(move || rx.recv_timeout(std::time::Duration::from_secs(5))).await;
+    Ok(())
 }
 
 /// "App volume": which app the turn controls, on the current profile.
