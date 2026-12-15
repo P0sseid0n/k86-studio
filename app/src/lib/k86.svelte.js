@@ -12,7 +12,9 @@ export const ack = $state({});
 
 // Windows audio (outputs, focused app, microphone) and what the knob does on the current profile
 export const A = $state({ saidas: [], apps: [], foco: null, foco_nome: null, mic: null });
-export const K = $state({ ok: false, lendo: false, falhou: false, perfil: 0, giro: 'windows', aperto: 'windowsMute', passo: 2, app: null, ligadas: [] });
+export const K = $state({ ok: false, lendo: false, falhou: false, perfil: 0, giro: 'windows', aperto: 'windowsMute', passo: 2, app: null, ligadas: [], conhecidas: [] });
+// names of linked outputs that are disconnected (Windows still knows them by id)
+export const nomesSaidas = $state({});
 // reset: the keyboard reported a factory reset (Fn + Esc) in this session; prog: backup/restore progress
 // tela: progress of the send to the keyboard screen; travado: navigation waits for the send to finish
 // bloqueio: the app is blocking every key on the PC
@@ -32,6 +34,9 @@ export const nomeApp = exe => { const n = (exe ?? '').replace(/\.exe$/i, ''); re
 export function alvoKnob() {
   if (K.giro === 'linked') {
     const l = A.saidas.filter(s => K.ligadas.includes(s.id));
+    // none of them connected: the knob controls the Windows output (audio.rs, girar_saidas)
+    const p = l.length ? null : A.saidas.find(s => s.padrao);
+    if (p) return { vol: p.vol, mudo: p.mudo, nome: `Windows output · ${p.nome}` };
     return { vol: l[0]?.vol ?? null, mudo: l.length > 0 && l.every(s => s.mudo), nome: 'Linked outputs' };
   }
   if (K.giro === 'app') {
@@ -112,7 +117,15 @@ export async function mudarPasso(passo) {
 
 export async function ligarSaida(id, ligada) {
   const r = await invoke('knob_ligar', { id, ligada }).catch(() => null);
-  if (r) K.ligadas = r.ligadas;
+  if (r) { K.ligadas = r.ligadas; K.conhecidas = r.conhecidas; }
+}
+
+// fetches the names of the disconnected linked outputs that are not known yet
+export async function pedirNomes(ids) {
+  const faltam = ids.filter(id => !(id in nomesSaidas));
+  if (!faltam.length) return;
+  const r = await invoke('audio_nomes', { ids: faltam }).catch(() => null);
+  for (const id of faltam) nomesSaidas[id] = r?.[id] ?? 'Output';
 }
 
 export async function escolherApp(app) {

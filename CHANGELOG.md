@@ -4,6 +4,9 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Changed
+- Knob, linked outputs: when none of the linked outputs is connected (for example, the headphones were unplugged), turning and pressing control the Windows output instead of doing nothing. The linked outputs stay saved and work again when one comes back. The Knob screen shows which output it controls and lists the disconnected ones apart, under "Not connected"; an output that was linked once stays there even after unlinking it, so it can be linked again.
+
 ## [1.1.1] - 2026-12-11
 
 ### Fixed

@@ -154,12 +154,30 @@ impl Com {
 
     fn volume(d: &IMMDevice) -> Option<IAudioEndpointVolume> { unsafe { d.Activate(CLSCTX_ALL, None).ok() } }
 
-    fn saida(&self, id: &str) -> Option<IAudioEndpointVolume> {
+    fn dispositivo(&self, id: &str) -> Option<IMMDevice> {
+        let w: Vec<u16> = id.encode_utf16().chain(Some(0)).collect();
+        unsafe { self.en.GetDevice(windows::core::PCWSTR(w.as_ptr())).ok() }
+    }
+
+    fn nome(d: &IMMDevice) -> String {
         unsafe {
-            let w: Vec<u16> = id.encode_utf16().chain(Some(0)).collect();
-            let d = self.en.GetDevice(windows::core::PCWSTR(w.as_ptr())).ok()?;
-            Self::volume(&d)
+            d.OpenPropertyStore(STGM_READ)
+                .and_then(|p| p.GetValue(&PKEY_Device_FriendlyName))
+                .map(|pv| pv.to_string())
+                .unwrap_or_else(|_| "Output".into())
         }
+    }
+
+    /// Only a connected output: Windows still opens the volume of an unplugged one, but nobody hears it.
+    fn saida(&self, id: &str) -> Option<IAudioEndpointVolume> {
+        let d = self.dispositivo(id)?;
+        if unsafe { d.GetState().ok()? } != DEVICE_STATE_ACTIVE { return None; }
+        Self::volume(&d)
+    }
+
+    /// Names of outputs by id, also the disconnected ones (Windows keeps them known).
+    pub fn nomes(&self, ids: &[String]) -> Vec<(String, String)> {
+        ids.iter().filter_map(|i| Some((i.clone(), Self::nome(&self.dispositivo(i)?)))).collect()
     }
 
     fn padrao(&self) -> Option<IAudioEndpointVolume> {
@@ -179,11 +197,7 @@ impl Com {
             for i in 0..n {
                 let Ok(d) = lista.Item(i) else { continue };
                 let (Some(id), Some(v)) = (Self::id(&d), Self::volume(&d)) else { continue };
-                let nome = d
-                    .OpenPropertyStore(STGM_READ)
-                    .and_then(|p| p.GetValue(&PKEY_Device_FriendlyName))
-                    .map(|pv| pv.to_string())
-                    .unwrap_or_else(|_| "Output".into());
+                let nome = Self::nome(&d);
                 out.push(Saida {
                     padrao: padrao.as_deref() == Some(id.as_str()),
                     vol: pct(v.GetMasterVolumeLevelScalar().unwrap_or(0.0)),
@@ -298,13 +312,19 @@ impl Com {
         unsafe { self.en.GetDefaultAudioEndpoint(eRender, eConsole).ok().and_then(|d| Self::id(&d)) }
     }
 
+    /// The enabled outputs that are connected, marking the default one.
+    fn ligadas_ativas(&self, ids: &[String]) -> Vec<(bool, IAudioEndpointVolume)> {
+        let padrao = self.id_padrao();
+        ids.iter().filter_map(|i| Some((padrao.as_ref() == Some(i), self.saida(i)?))).collect()
+    }
+
     /// Volume of the enabled outputs: all go to the same value, starting from the first.
     /// The default output, if it is one of them, changes with the Windows volume flyout.
+    /// None of them connected (e.g. the headphones were unplugged): the Windows default output,
+    /// where Windows already sent the sound. The choice stays saved and works again when one comes back.
     pub fn girar_saidas(&self, ids: &[String], passo: i32) {
-        let padrao = self.id_padrao();
-        let vs: Vec<(bool, IAudioEndpointVolume)> =
-            ids.iter().filter_map(|i| Some((padrao.as_ref() == Some(i), self.saida(i)?))).collect();
-        let Some((_, v0)) = vs.first() else { return };
+        let vs = self.ligadas_ativas(ids);
+        let Some((_, v0)) = vs.first() else { return self.girar_padrao(passo) };
         unsafe {
             let base = pct(v0.GetMasterVolumeLevelScalar().unwrap_or(0.0)) as i32;
             let novo = (base + passo).clamp(0, 100) as f32 / 100.0;
@@ -317,9 +337,8 @@ impl Com {
     }
 
     pub fn mudo_saidas(&self, ids: &[String]) {
-        let padrao = self.id_padrao();
-        let vs: Vec<(bool, IAudioEndpointVolume)> =
-            ids.iter().filter_map(|i| Some((padrao.as_ref() == Some(i), self.saida(i)?))).collect();
+        let vs = self.ligadas_ativas(ids);
+        if vs.is_empty() { return self.mudo_padrao(); }
         unsafe {
             let todas = vs.iter().all(|(_, v)| v.GetMute().map(|b| b.as_bool()).unwrap_or(false));
             for (e_padrao, v) in &vs {

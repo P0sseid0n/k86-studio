@@ -67,6 +67,7 @@ Pick what turning and pressing the knob do, per profile.
 
 - **Works without the app**: Windows volume and mute, play/pause, next track, scroll, zoom, change light effect. These are written into the keyboard's key map.
 - **Works only while the app is open**: focused app volume, a chosen app's volume, the volume of several linked outputs at once, mute the focused app, mute the microphone, switch the Windows output between linked outputs.
+- **Linked outputs**: if none of them is connected (for example, the headphones were unplugged), the knob controls the Windows output until one comes back. The choice stays saved; disconnected outputs show apart, under "Not connected", including ones that were linked before and then unlinked.
 - **Step**: how much each click of the knob changes the volume (app actions only; for Windows volume, Windows decides the step).
 - The mouse wheel over the knob drawing does the same as turning it.
 

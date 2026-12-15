@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { S, A, K, ack, aoEvento, lerKnob, mudarKnob, mudarPasso, ligarSaida, gestoKnob, escolherApp, alvoKnob, mesmoApp, nomeApp } from './k86.svelte.js';
+  import { S, A, K, ack, aoEvento, lerKnob, mudarKnob, mudarPasso, ligarSaida, gestoKnob, escolherApp, alvoKnob, mesmoApp, nomeApp, nomesSaidas, pedirNomes } from './k86.svelte.js';
   import Pick from './Pick.svelte';
   import Ack from './Ack.svelte';
   import Roll from './Roll.svelte';
@@ -41,6 +41,13 @@
   const usaLigadas = $derived(K.giro === 'linked' || K.aperto === 'linkedMute' || K.aperto === 'nextOutput');
 
   const ligadas = $derived(A.saidas.filter(s => K.ligadas.includes(s.id)));
+  // linked at some point but disconnected now (e.g. unplugged headphones): listed apart, linked or not,
+  // so they can be linked again. Waits for the output list, so they don't flash while it loads.
+  const ausentes = $derived(A.saidas.length ? [...new Set([...K.conhecidas, ...K.ligadas])].filter(id => !A.saidas.some(s => s.id === id)) : []);
+  $effect(() => { if (ausentes.length) pedirNomes(ausentes); });
+  // none of the linked outputs connected: turn and mute go to the Windows output
+  const saidaWindows = $derived(A.saidas.find(s => s.padrao));
+  const usaWindows = $derived((K.giro === 'linked' || K.aperto === 'linkedMute') && A.saidas.length > 0 && ligadas.length === 0 && !!saidaWindows);
 
   // "Chosen app volume": the apps with sound now, plus the chosen one if it is not playing
   const appEscolhido = $derived(A.apps.find(a => mesmoApp(a.exe, K.app)));
@@ -198,7 +205,7 @@
         <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
           <line class="mute-line" x1="-4" y1="52" x2="104" y2="12" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
       </div>
-      <p class="mt-1 flex items-center gap-2 text-[15px] text-slate-700"><Icone nome={iconeAlvo} vol={alvo.vol} mudo={alvo.mudo} /><Roll texto={alvo.nome} /></p>
+      <p class="alvo-nome mt-1 flex max-w-full items-start gap-2 text-[15px] text-slate-700" title={alvo.nome}><Icone nome={iconeAlvo} vol={alvo.vol} mudo={alvo.mudo} /><Roll texto={alvo.nome} classe="linha" /></p>
       <p class="mt-1 flex h-5 items-center gap-3 text-[13px] text-slate-600" aria-live="polite">
         {#if alvo.mudo}<span>Muted</span>{/if}
         {#if A.mic}<span class="flex items-center gap-1.5"><Icone nome="mic" mudo classe="sm" />Microphone muted</span>{/if}
@@ -274,25 +281,45 @@
     </div>
 
     <!-- Only appears when a gesture uses the enabled outputs -->
-    <div class="reveal" class:on={usaLigadas}><div>
+    <!-- room via negative margin: .reveal clips the rows' press highlight, which goes 12px past each side -->
+    <div class="reveal" class:on={usaLigadas}><div class="-mx-3 px-3">
       <section aria-labelledby="outTitulo">
         <h2 id="outTitulo" class="text-[15px] font-semibold">Linked outputs</h2>
+        {#if usaWindows}
+          <p class="mt-0.5 text-[13px] text-slate-600">None of your linked outputs is connected. The knob controls the Windows output ({saidaWindows.nome}) until one comes back.</p>
+        {/if}
         {#if K.aperto === 'nextOutput'}
           <p class="mt-0.5 text-[13px] text-slate-600">{ligadas.length < 2 ? 'Link at least two outputs so Press can switch between them.' : 'Press switches Windows sound to the next one.'}</p>
         {/if}
         <div class="mt-1 flex flex-col divide-y divide-slate-200">
           {#each A.saidas as s (s.id)}
             {@const lig = K.ligadas.includes(s.id)}
-            {@const ultima = lig && ligadas.length === 1}
-            <div class="out grid grid-cols-[20px_1fr_140px_84px] items-center gap-3 py-2" class:off={!lig} class:muted={s.mudo}>
-              <input type="checkbox" class="cb" id="cb-{s.id}" checked={lig} disabled={ultima}
-                     title={ultima ? 'At least one output stays linked' : ''} onchange={e => ligarSaida(s.id, e.currentTarget.checked)}>
-              <label for="cb-{s.id}" class="truncate text-[15px]">{s.nome}</label>
+            {@const ultima = lig && K.ligadas.length === 1}
+            <!-- the whole row is the checkbox's label: a click anywhere on it links or unlinks -->
+            <label class="out grid grid-cols-[20px_1fr_140px_84px] items-center gap-3 py-2" class:off={!lig} class:muted={s.mudo} class:trava={ultima}
+                   title={ultima ? 'At least one output stays linked' : ''}>
+              <input type="checkbox" class="cb" checked={lig} disabled={ultima} onchange={e => ligarSaida(s.id, e.currentTarget.checked)}>
+              <span class="truncate text-[15px]">{s.nome}</span>
               <span class="lvl" aria-hidden="true"><i style="width: {s.vol}%"></i></span>
               <span class="flex items-center justify-end gap-1.5 text-[15px] tabular text-slate-700"><Icone nome="som" vol={s.vol} mudo={s.mudo} classe="sm" /><Roll texto={s.mudo ? 'Muted' : `${s.vol}%`} /></span>
-            </div>
+            </label>
           {/each}
         </div>
+        {#if ausentes.length}
+        <h3 class="mt-3 text-[13px] font-semibold text-slate-600">Not connected</h3>
+        <div class="mt-1 flex flex-col divide-y divide-slate-200">
+          {#each ausentes as id (id)}
+            {@const lig = K.ligadas.includes(id)}
+            {@const ultima = lig && K.ligadas.length === 1}
+            <label class="out ausente grid grid-cols-[20px_1fr_140px_84px] items-center gap-3 py-2" class:trava={ultima}
+                   title={ultima ? 'At least one output stays linked' : ''}>
+              <input type="checkbox" class="cb" checked={lig} disabled={ultima} onchange={e => ligarSaida(id, e.currentTarget.checked)}>
+              <span class="truncate text-[15px] text-slate-600">{nomesSaidas[id] ?? 'Output'}</span>
+              <span class="col-span-2 text-right text-[15px] text-slate-600">Disconnected</span>
+            </label>
+          {/each}
+        </div>
+        {/if}
       </section>
     </div></div>
   </section>
@@ -339,4 +366,29 @@
   .lvl { height: 6px; border-radius: 3px; background: rgba(100,116,139,.22); overflow: hidden; }
   .lvl > i { display: block; height: 100%; border-radius: 3px; background: #020617; transition: width .3s var(--ease), background .25s var(--ease); }
   .out.off .lvl > i, .out.muted .lvl > i { background: #94a3b8; }
+
+  /* what the turn controls: an output name can be long and wraps to a second line. The icon stays on the
+     first line (centered on its 22.5px), so it doesn't move when the name grows or shrinks during a swap */
+  .alvo-nome > :global(.ic) { flex: none; margin-top: 1.25px; }
+  .alvo-nome > :global(.roll.linha) { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .alvo-nome :global(.roll.linha > span) { transition-duration: .22s; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  /* always the height of two lines: the column is centered beside the knob, so a name going from one
+     line to two (or back) moved the whole column, the big number included */
+  .alvo-nome { min-height: 2lh; }
+  /* next to a still icon, a full-line slide looks like misalignment: here the names cross-fade, moving only 3px */
+  .alvo-nome :global(.roll.linha > .leave) { transform: translateY(-3px); }
+  .alvo-nome :global(.roll.linha > .enter) { transform: translateY(3px); }
+
+  /* output row: the whole row toggles the checkbox. Hover shows it is a target; the press lights
+     the row at once (fades out slowly, like the gesture rows) and squashes the box, which springs back */
+  .out { position: relative; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .out > * { position: relative; }
+  .out::before { content: ''; position: absolute; inset: 0 -12px; border-radius: 10px; background: #e2e8f0; opacity: 0; transition: opacity .45s var(--ease), transform .3s var(--spring); pointer-events: none; }
+  .out:hover::before { opacity: .45; transition-duration: .15s; }
+  .out:active::before { opacity: 1; transform: scale(.99); transition-duration: .06s; }
+  .out .cb { transition: background .2s var(--ease), border-color .2s var(--ease), transform .28s var(--spring); }
+  .out:active .cb { transform: scale(.86); transition-duration: .2s, .2s, .08s; }
+  .out.trava { cursor: not-allowed; }
+  .out.trava::before { display: none; }
+  .out.trava .cb { transform: none; }
 </style>

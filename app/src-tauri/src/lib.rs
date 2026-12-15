@@ -110,7 +110,7 @@ fn garantir_ligadas(kn: &Knob, a: &Audio) {
     if !kn.cfg.lock().unwrap().ligadas.is_empty() { return; }
     let padrao = a.pedir(|c| c.estado().saidas.into_iter().find(|s| s.padrao).map(|s| s.id)).flatten();
     if let Some(id) = padrao {
-        kn.cfg.lock().unwrap().ligadas = vec![id];
+        kn.cfg.lock().unwrap().ligar(id, true);
         kn.salvar();
     }
 }
@@ -128,6 +128,13 @@ async fn knob_ler(k: Est<'_, K86>, kn: Est<'_, Knob>, a: Est<'_, Audio>) -> Resu
 #[tauri::command]
 fn audio_estado(a: Est<'_, Audio>) -> Value {
     a.pedir(|c| c.estado()).map(|e| json!(e)).unwrap_or(Value::Null)
+}
+
+/// Names of outputs by id, also disconnected ones (the linked outputs that are not plugged in).
+#[tauri::command]
+fn audio_nomes(a: Est<'_, Audio>, ids: Vec<String>) -> Value {
+    let nomes = a.pedir(move |c| c.nomes(&ids)).unwrap_or_default();
+    Value::Object(nomes.into_iter().map(|(id, nome)| (id, json!(nome))).collect())
 }
 
 /// A gesture choice: writes to the keyboard only if the code changes (e.g. Windows volume → app).
@@ -167,13 +174,10 @@ fn knob_passo(k: Est<'_, K86>, kn: Est<'_, Knob>, passo: u8) -> Value {
 
 #[tauri::command]
 fn knob_ligar(kn: Est<'_, Knob>, id: String, ligada: bool) -> Value {
-    {
-        let mut c = kn.cfg.lock().unwrap();
-        c.ligadas.retain(|x| x != &id);
-        if ligada { c.ligadas.push(id); }
-    }
+    kn.cfg.lock().unwrap().ligar(id, ligada);
     kn.salvar();
-    json!({ "ligadas": kn.cfg.lock().unwrap().ligadas })
+    let c = kn.cfg.lock().unwrap();
+    json!({ "ligadas": c.ligadas, "conhecidas": c.conhecidas })
 }
 
 /// Mouse wheel over the knob drawing: does the same action as the gesture.
@@ -519,7 +523,7 @@ pub fn run() {
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![
-            estado, trocar_perfil, mudar_opcao, knob_ler, knob_mudar, knob_passo, knob_ligar, knob_gesto, knob_app, audio_estado,
+            estado, trocar_perfil, mudar_opcao, knob_ler, knob_mudar, knob_passo, knob_ligar, knob_gesto, knob_app, audio_estado, audio_nomes,
             config_ler, config_mudar, abrir_app, esconder_bandeja, sair, versao, atualizacao_verificar, atualizacao_abrir,
             backup_listar, backup_criar, backup_restaurar, backup_renomear, backup_apagar, backup_exportar, backup_importar,
             tela_listar, tela_importar, tela_arquivo, tela_mudar, tela_apagar, tela_enviar, tela_registrar, tela_limpar,

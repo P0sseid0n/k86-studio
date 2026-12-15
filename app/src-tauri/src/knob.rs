@@ -59,6 +59,19 @@ pub struct Config {
     pub perfis: [PerfilKnob; 4],
     #[serde(default)]
     pub ligadas: Vec<String>,
+    /// Every output that was ever linked: a disconnected one stays listed on the Knob screen
+    /// even unlinked, so it can be linked again (Windows knows many old outputs; only these show).
+    #[serde(default)]
+    pub conhecidas: Vec<String>,
+}
+
+impl Config {
+    pub fn ligar(&mut self, id: String, ligada: bool) {
+        self.ligadas.retain(|x| x != &id);
+        if !ligada { return; }
+        if !self.conhecidas.contains(&id) { self.conhecidas.push(id.clone()); }
+        self.ligadas.push(id);
+    }
 }
 
 pub struct Knob {
@@ -68,7 +81,9 @@ pub struct Knob {
 
 impl Knob {
     pub fn abrir(arquivo: PathBuf) -> Self {
-        let cfg = std::fs::read(&arquivo).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        let mut cfg: Config = std::fs::read(&arquivo).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        // files from before "conhecidas": the linked outputs are the known ones
+        for id in cfg.ligadas.clone() { if !cfg.conhecidas.contains(&id) { cfg.conhecidas.push(id); } }
         Self { arquivo, cfg: Mutex::new(cfg) }
     }
 
@@ -90,7 +105,7 @@ impl Knob {
         let hex = |c: [u8; 4]| c.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" ");
         json!({
             "ok": true, "perfil": p, "giro": giro, "aperto": aperto, "passo": pk.passo, "app": pk.app,
-            "ligadas": cfg.ligadas, "codigos": { "esq": hex(e), "dir": hex(d), "aperto": hex(a) },
+            "ligadas": cfg.ligadas, "conhecidas": cfg.conhecidas, "codigos": { "esq": hex(e), "dir": hex(d), "aperto": hex(a) },
         })
     }
 
