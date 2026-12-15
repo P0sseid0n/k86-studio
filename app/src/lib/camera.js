@@ -182,6 +182,7 @@ function tomarFundo() {
   if (f.img) { if (f.href) f.img.setAttribute('href', f.href); else f.img.removeAttribute('href'); }
   if (f.cv) f.cv.style.visibility = '';
   if (f.partes.moldura) f.partes.moldura.style.transition = ''; // a CSS transition would override the flight
+  if (f.escala) f.escala.style.visibility = ''; // hidden while it sat behind Knob (assentar)
   return f;
 }
 
@@ -246,6 +247,10 @@ function assentar({ copia, partes, vb }, sec, pg, main, ref) {
   pg.prepend(caixa);
   caixa.appendChild(copia);
   for (const [p, el] of Object.entries(partes)) el.style.opacity = nivel(sec, p);
+  // on Knob the page draws its own scale right on top: the copy's is a snapshot (it doesn't follow the volume)
+  // with thicker ticks, so a tick lit in one and dark in the other showed as a dark edge around the page's
+  const escala = sec === 'knob' ? copia.querySelector('.knob-escala') : null;
+  if (escala) escala.style.visibility = 'hidden';
   copia.style.transition = 'opacity .2s';
   if (partes.moldura) partes.moldura.style.transition = 'opacity .4s';
   // animate: the page changed view (gallery ↔ Screen editor) and the camera goes to the new place
@@ -268,7 +273,7 @@ function assentar({ copia, partes, vb }, sec, pg, main, ref) {
   obs.observe(pg); if (conteudo) obs.observe(conteudo);
   const img = copia.querySelector('.tela-k image');
   const cv = copia.querySelector('.tela-k canvas');
-  fundo = { copia, partes, vb, caixa, obs, sec, pg, ajustar, img, cv, href: img?.getAttribute('href') };
+  fundo = { copia, partes, vb, caixa, obs, sec, pg, ajustar, img, cv, escala, href: img?.getAttribute('href') };
   if (sec === 'backup' && ondaPendente) onda(fundo, ondaPendente);
 }
 
