@@ -475,6 +475,11 @@ const IDENTIFICADOR: &str = "io.github.p0sseid0n.k86studio";
 
 pub fn run() {
     migrar_pastas_antigas();
+    let mut contexto = tauri::generate_context!();
+    // a dev build (`tauri dev`) gets its own identity: a separate single-instance lock, so launching
+    // the installed app doesn't bring up the dev window (which needs the Vite server), and its own
+    // settings, backups and WebView data, so testing never touches the installed app's
+    if cfg!(debug_assertions) { contexto.config_mut().identifier = format!("{IDENTIFICADOR}.dev"); }
     tauri::Builder::default()
         // must be the first plugin: launching the app again only brings up the existing window,
         // instead of starting a second process fighting over the keyboard's HID
@@ -541,6 +546,6 @@ pub fn run() {
             bloqueio_estado, bloqueio_ligar, bloqueio_desligar, luz_mudar, musica_ler, musica_saida,
             desenho_ler, desenho_gravar, animacao_gravar, animacao_ler, animacao_guardar
         ])
-        .run(tauri::generate_context!())
+        .run(contexto)
         .expect("failed to start the K86 app");
 }

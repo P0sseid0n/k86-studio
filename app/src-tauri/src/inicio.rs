@@ -10,7 +10,8 @@ use windows_sys::Win32::System::Registry::{
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Where Task Manager / Settings stores the "disabled" flag of each Run item.
 const APROVADO: &str = r"Software\Microsoft\Explorer\StartupApproved\Run";
-const NOME: &str = "K86";
+/// A dev build uses its own value, so turning the option on in `tauri dev` never replaces the installed app's.
+const NOME: &str = if cfg!(debug_assertions) { "K86 Dev" } else { "K86" };
 /// Command-line argument: open only in the tray, without showing the window.
 pub const OCULTO: &str = "--bandeja";
 

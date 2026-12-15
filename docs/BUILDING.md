@@ -20,7 +20,7 @@ npm ci
 npm run tauri dev
 ```
 
-The interface reloads on save; Rust changes rebuild and restart the app. Close any other running copy first: the app is single-instance, and a second launch only focuses the first window.
+The interface reloads on save; Rust changes rebuild and restart the app. A dev build runs as a separate app (identifier `io.github.p0sseid0n.k86studio.dev`, startup entry "K86 Dev"), with its own settings, backups and screen gallery, so it never takes over an installed copy. Both can run at once, but then both talk to the keyboard: close the installed copy while testing.
 
 ## Build the installer
 
