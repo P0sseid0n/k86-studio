@@ -365,7 +365,7 @@
   .lnk { font-size: 15px; font-weight: 600; color: #020617; text-decoration: underline; text-decoration-color: #94a3b8; text-underline-offset: 4px;
          padding: 8px 0; transition: text-decoration-color .15s var(--ease); }
   .lnk:hover:not(:disabled) { text-decoration-color: #020617; }
-  .lnk:disabled { color: #64748b; cursor: default; }
+  .lnk:disabled { color: var(--t-off); cursor: default; }
   .lnk.ic { display: inline-flex; align-items: center; gap: 6px; }
   .lnk.ic svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 

@@ -240,7 +240,7 @@
       <div class="relative" class:muted-on={alvo.mudo}>
         <span class="big tabular" class:muted={alvo.mudo}><Roll texto={alvo.txt ?? (alvo.vol === null ? '—' : `${alvo.vol}%`)} /></span>
         <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-          <line class="mute-line" x1="-4" y1="52" x2="104" y2="12" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+          <line class="mute-line" x1="-4" y1="52" x2="104" y2="12" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
       </div>
       <p class="alvo-nome mt-1 flex max-w-full items-start gap-2 text-[15px] text-slate-700" title={alvo.nome}><Icone nome={iconeAlvo} vol={alvo.vol} mudo={alvo.mudo} /><Roll texto={alvo.nome} classe="linha" /></p>
       <p class="mt-1 flex h-5 items-center gap-3 text-[13px] text-slate-600" aria-live="polite">
@@ -370,12 +370,12 @@
   .press.down { transform: translateY(2px) scale(.98); }
   .escala line { stroke: #cbd5e1; stroke-width: 2.5; transition: stroke .2s var(--ease); }
   .escala line.lit { stroke: #020617; }
-  .escala.mudo line.lit { stroke: #94a3b8; }
+  .escala.mudo line.lit { stroke: var(--mudo); }
 
   /* large number: the only place with weight 700 */
   .big { display: inline-block; font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -0.02em; transition: color .25s var(--ease); }
-  .big.muted { color: #94a3b8; }
-  .mute-line { stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset .3s var(--ease); }
+  .big.muted { color: var(--mudo); }
+  .mute-line { stroke: var(--mudo); stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset .3s var(--ease); }
   .muted-on .mute-line { stroke-dashoffset: 0; }
 
   /* gesture row: lights up when the gesture is used on the keyboard */
@@ -391,9 +391,10 @@
 
   /* step segmented control */
 
-  .lvl { height: 6px; border-radius: 3px; background: rgba(100,116,139,.22); overflow: hidden; }
+  /* light track with an edge: it stays visible over the gray desktop behind a low veil (app.css, --mudo) */
+  .lvl { height: 6px; border-radius: 3px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(2,6,23,.3); overflow: hidden; }
   .lvl > i { display: block; height: 100%; border-radius: 3px; background: #020617; transition: width .3s var(--ease), background .25s var(--ease); }
-  .out.off .lvl > i, .out.muted .lvl > i { background: #94a3b8; }
+  .out.off .lvl > i, .out.muted .lvl > i { background: var(--mudo); }
 
   /* what the turn controls: an output name can be long and wraps to a second line. The icon stays on the
      first line (centered on its 22.5px), so it doesn't move when the name grows or shrinks during a swap */

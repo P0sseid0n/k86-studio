@@ -78,7 +78,8 @@
   }
 </script>
 
-<div bind:this={app} class="relative flex h-full w-full overflow-hidden" style="background: rgb(248 250 252 / {A.veu}%)">
+<div bind:this={app} class="relative flex h-full w-full overflow-hidden" data-veu={A.veu < 30 ? 'baixo' : A.veu < 60 ? 'medio' : undefined}
+     style="background: rgb(248 250 252 / {A.veu}%)">
   <canvas bind:this={spill} id="spill" class:fora={atual !== 'inicio'} width="160" height="100" aria-hidden="true"></canvas>
 
   <div class="relative flex flex-none py-3 pl-3">

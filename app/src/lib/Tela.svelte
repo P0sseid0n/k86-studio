@@ -907,14 +907,14 @@
   .lnk.apagar { display: inline-flex; align-items: center; gap: 6px; color: #b91c1c; text-decoration-color: #fca5a5; }
   .lnk.apagar:hover:not(:disabled), .lnk.apagar[aria-expanded="true"] { text-decoration-color: #b91c1c; }
   .lnk.apagar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .lnk.apagar:disabled { color: #64748b; text-decoration-color: #cbd5e1; }
+  .lnk.apagar:disabled { color: var(--t-off); text-decoration-color: #cbd5e1; }
   .btn:disabled { cursor: default; color: #64748b; border-color: #cbd5e1; background: #fff; }
   .btn.pri:disabled { color: #f8fafc; background: #475569; border-color: #475569; }
 
   .lnk { font-size: 15px; font-weight: 600; color: #020617; text-decoration: underline; text-decoration-color: #94a3b8; text-underline-offset: 4px;
          padding: 8px 0; transition: text-decoration-color .15s var(--ease); }
   .lnk:hover:not(:disabled) { text-decoration-color: #020617; }
-  .lnk:disabled { color: #64748b; cursor: default; }
+  .lnk:disabled { color: var(--t-off); cursor: default; }
 
   .nome { width: 100%; height: 28px; margin: -4px 0 -2px -8px; padding: 0 8px; border: 2px solid #020617; border-radius: 6px; background: #fff;
           font: inherit; font-size: 15px; font-weight: 600; color: #020617; }

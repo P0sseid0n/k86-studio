@@ -664,11 +664,11 @@
   /* badge on the name line, on the right: outside the thumbnail so it does not cover the effect */
   /* name on a single line: the 136px column fits the longest one ("Fade on press") with the badge */
   .ef .nome { display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
-  .selo { flex: none; display: grid; place-items: center; color: #475569; }
+  .selo { flex: none; display: grid; place-items: center; color: var(--t-600); }
   .selo svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .selo :global(.c1), .selo :global(.c2), .selo :global(.c3) { stroke: none; }
   .selo :global(.c1) { fill: #ef4444; } .selo :global(.c2) { fill: #22c55e; } .selo :global(.c3) { fill: #3b82f6; }
-  .ef .nome { font-size: 15px; line-height: 20px; color: #334155; padding: 0 2px; }
+  .ef .nome { font-size: 15px; line-height: 20px; color: var(--t-700); padding: 0 2px; }
   .ef[aria-checked="true"] .nome { color: #020617; font-weight: 600; }
   .ef:active .mini { transform: scale(.98); }
   .ef:focus-visible { outline: 2px solid #020617; outline-offset: 0; }
@@ -678,14 +678,14 @@
   .rot { font-size: 15px; font-weight: 600; }
   /* text tabs, the size of a section heading; the line under the chosen one */
   .abas { display: flex; gap: 20px; }
-  .abas button { position: relative; padding: 2px 0 4px; font-size: 15px; font-weight: 600; color: #334155; cursor: pointer; transition: color .2s var(--ease); }
+  .abas button { position: relative; padding: 2px 0 4px; font-size: 15px; font-weight: 600; color: var(--t-700); cursor: pointer; transition: color .2s var(--ease); }
   .abas button:hover { color: #020617; }
   .abas button[aria-selected="true"] { color: #020617; }
   .abas button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #020617;
                         transform: scaleX(0); transition: transform .25s var(--ease); }
   .abas button[aria-selected="true"]::after { transform: none; }
   .abas button:focus-visible { outline: 2px solid #020617; outline-offset: 3px; border-radius: 4px; }
-  .nota { font-size: 13px; color: #475569; padding-top: 10px; }
+  .nota { font-size: 13px; color: var(--t-600); padding-top: 10px; }
 
   .amostras { display: flex; flex-wrap: wrap; gap: 6px; max-width: 222px; }
   .am { position: relative; width: 28px; height: 28px; border-radius: 999px; background: var(--c, #fff); box-shadow: inset 0 0 0 1px rgba(2,6,23,.18);
@@ -721,8 +721,8 @@
   .cartao .escolha:focus-visible { outline: 2px solid #020617; outline-offset: 2px; }
   .cartao .escolha:active .mini { transform: scale(.98); }
   .cartao .mini { display: block; transition: transform .12s var(--ease); }
-  .cartao .nome { font-size: 15px; color: #334155; }
-  .cartao .detalhe { margin-top: -6px; font-size: 13px; font-weight: 400; color: #475569; }
+  .cartao .nome { font-size: 15px; color: var(--t-700); }
+  .cartao .detalhe { margin-top: -6px; font-size: 13px; font-weight: 400; color: var(--t-600); }
   .cartao.on .nome { color: #020617; font-weight: 600; }
   .cartao .editar { position: absolute; right: 4px; bottom: 6px; min-height: 24px; padding: 4px 6px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: #020617; text-decoration: underline; text-decoration-color: #94a3b8; text-underline-offset: 3px; }
   .cartao .editar:hover { text-decoration-color: #020617; }
@@ -741,7 +741,7 @@
   .faixa.sat::-webkit-slider-runnable-track { background: linear-gradient(to right, #fff, var(--forte)); box-shadow: inset 0 0 0 1px rgba(2,6,23,.15); }
   .pontas.sol { align-items: center; }
   .pontas.sol svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-  .pontas { display: flex; justify-content: space-between; padding-right: 64px; font-size: 13px; color: #475569; }
+  .pontas { display: flex; justify-content: space-between; padding-right: 64px; font-size: 13px; color: var(--t-600); }
 
   .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 8px; white-space: nowrap;
          border: 2px solid #64748b; background: #fff; color: #020617; font-size: 15px; font-weight: 600; transition: border-color .15s var(--ease); }

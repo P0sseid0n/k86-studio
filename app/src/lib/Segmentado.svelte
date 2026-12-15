@@ -47,11 +47,11 @@
          transform: translateX(var(--x)); transition: transform .3s var(--spring), width .3s var(--spring), opacity .2s var(--ease); }
   .ind.vazio { opacity: 0; }
   label { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 32px; padding: 0 12px;
-          font-size: 15px; font-weight: 600; color: #475569; white-space: nowrap; cursor: pointer; transition: color .2s var(--ease); }
+          font-size: 15px; font-weight: 600; color: var(--t-600); white-space: nowrap; cursor: pointer; transition: color .2s var(--ease); }
   label:hover { color: #020617; }
   label:has(:checked) { color: #020617; }
-  label:has(:disabled) { color: #94a3b8; cursor: not-allowed; }
-  label:has(:disabled:checked) { color: #64748b; cursor: default; }
+  label:has(:disabled) { color: var(--t-off2); cursor: not-allowed; }
+  label:has(:disabled:checked) { color: var(--t-off); cursor: default; }
   label:has(:focus-visible) { outline: 2px solid #020617; outline-offset: -1px; border-radius: 6px; z-index: 1; }
   label { font-variant-numeric: tabular-nums; }
 

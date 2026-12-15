@@ -14,6 +14,15 @@ body { font-family: Inter, system-ui, sans-serif; overflow: hidden; }
 ::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
 .tabular { font-variant-numeric: tabular-nums; }
 :root { --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.56,.64,1); }
+/* gray text over the veil (Settings > Background opacity). With the veil low, the blurred desktop behind can be mid-gray,
+   so these darken to keep 4.5:1 (measured with dark windows behind: ~#8c8c8c at 0%). App.svelte sets data-veu.
+   --t-700/600/500: text-slate-700/600/500 (below) and the same grays in component styles; --t-off/--t-off2: disabled; --mudo: muted volume (Knob) */
+:root { --t-700: #334155; --t-600: #475569; --t-500: #64748b; --t-off: #64748b; --t-off2: #94a3b8; --mudo: #64748b; }
+[data-veu="medio"] { --t-600: #334155; --t-500: #334155; --t-off: #475569; --t-off2: #64748b; --mudo: #475569; }
+[data-veu="baixo"] { --t-700: #0f172a; --t-600: #0f172a; --t-500: #0f172a; --t-off: #334155; --t-off2: #475569; --mudo: #334155; }
+.text-slate-700 { color: var(--t-700); }
+.text-slate-600 { color: var(--t-600); }
+.text-slate-500 { color: var(--t-500); }
 :focus-visible { outline: 2px solid #020617; outline-offset: 3px; }
 
 .sw { width: 44px; height: 24px; border-radius: 999px; border: 2px solid #64748b; background: #fff; position: relative; flex: none; transition: background .2s var(--ease); }
@@ -63,7 +72,7 @@ svg text { user-select: none; -webkit-user-select: none; }
 .knob-escala { transition: opacity .3s var(--ease); }
 .knob-escala line { stroke: #cbd5e1; stroke-width: 1.2; transition: stroke .2s var(--ease); }
 .knob-escala line.lit { stroke: #020617; }
-.knob-escala.mudo line.lit { stroke: #94a3b8; }
+.knob-escala.mudo line.lit { stroke: var(--mudo); }
 .knob-press { transition: transform .09s var(--ease); }
 .knob-press.down { transform: translateY(1px) scale(.97); }
 #kb { filter: drop-shadow(0 6px 10px rgba(15,23,42,.08)); max-height: 48vh; }
