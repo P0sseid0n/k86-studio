@@ -8,9 +8,10 @@
   import { EFEITOS, LATERAIS, ESTILOS, CORES, paraLed, efeitoDe, lateralDe, corDe, velTela, velBruta, cena, cenaLateral, nomeRgb, hueRgb } from './luz.js';
   import Ack from './Ack.svelte';
   import Pick from './Pick.svelte';
+  import Segmentado from './Segmentado.svelte';
   import Mini from './Mini.svelte';
   import Pintura from './Pintura.svelte';
-  import { abrir, surgir, voltar } from './movimento.js';
+  import { abrir, surgir, voltar, deslizar } from './movimento.js';
 
   let { irPara, ativa = false } = $props();
 
@@ -18,6 +19,12 @@
   const off = $derived(S.conn === 'off');
 
   let aba = $state('keys');          // 'keys' | 'side'
+  let painel;
+  function trocarAba(v) {
+    if (v === aba) return;
+    aba = v;
+    deslizar(painel, { x: v === 'side' ? 16 : -16 });
+  }
   let galeria;                       // slides back when leaving the editor (like the Screen gallery)
   let editor = $state(null);         // null | { tipo: 'desenho', n } | { tipo: 'anim' }: separate editors
 
@@ -203,9 +210,9 @@
     ultimoSinc = null; ultimoModo = null; ultimaVel = null;
   }
   const opSinc = $derived([
-    ['off', { label: 'Off' }],
-    ['cor', { label: 'Color', fixa: nivel !== 'cor' && !podeSinc }],
-    ['tudo', { label: 'Color, effect and speed', fixa: nivel !== 'tudo' && !podeTudo }],
+    { v: 'off', rotulo: 'Off' },
+    { v: 'cor', rotulo: 'Color', fixa: nivel !== 'cor' && !podeSinc, porque: 'One of the current effects has no single color to share' },
+    { v: 'tudo', rotulo: 'Color, effect and speed', fixa: nivel !== 'tudo' && !podeTudo, porque: 'The current key effect has no match on the side strip' },
   ]);
 
   // switching to something that does not sync asks first. Returns the level that remains, or null if nothing breaks.
@@ -345,13 +352,9 @@
       <h1 class="text-[20px] font-semibold">Lighting</h1>
       <div class="flex items-center gap-3">
       <span id="sincTit" class="text-[15px] font-semibold">Sync side strip</span>
-      <div class="flex-none"><Pick id="sinc" opcoes={opSinc} valor={nivel} rotuloId="sincTit" dicaId="sincDica" aoEscolher={mudarNivel} /></div>
+      <!-- the three levels in view: the ones the current effects can't sync stay visible, unavailable, with the reason on hover -->
+      <Segmentado opcoes={opSinc} valor={nivel} aoEscolher={mudarNivel} rotuloId="sincTit" dicaId="sincDica" igual={false} />
       <span id="sincDica" class="sr-only">The side strip follows the keys. Options that the current effects can’t sync are unavailable.</span>
-      <div class="seg" style="--n: 2" role="tablist" aria-label="Which light">
-        <span class="ind" style="transform: translateX({aba === 'side' ? 100 : 0}%)" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-keys" aria-selected={aba === 'keys'} aria-controls="painel" onclick={() => (aba = 'keys')}>Keys</button>
-        <button type="button" role="tab" id="tab-side" aria-selected={aba === 'side'} aria-controls="painel" onclick={() => (aba = 'side')}>Side strip</button>
-      </div>
       </div>
     </div>
 
@@ -384,15 +387,23 @@
            aria-label="K86 preview: keys {apagada ? 'off' : `on ${ef?.nome ?? NOMES_FORA[luz.modo] ?? 'another effect'}`}, side strip {lateralApagada || lat.modo === 0 ? 'off' : latEf?.nome ?? 'on'}"></svg>
     </div>
 
-    <div id="painel" role="tabpanel" aria-labelledby={aba === 'keys' ? 'tab-keys' : 'tab-side'} class="painel">
+    <!-- the tabs take the line of the effect grid's heading: they switch what is below and add no row -->
+    <div class="-mb-2 flex items-center gap-2">
+      <div class="abas" role="tablist" aria-label="Which light">
+        <button type="button" role="tab" id="tab-keys" aria-selected={aba === 'keys'} aria-controls="painel" onclick={() => trocarAba('keys')}>Keys</button>
+        <button type="button" role="tab" id="tab-side" aria-selected={aba === 'side'} aria-controls="painel" onclick={() => trocarAba('side')}>Side strip</button>
+      </div>
+      {#if aba === 'keys'}
+        <Ack a={ack.luzEfeito} />
+        {#if !ef && !apagada}<span class="text-[13px] text-slate-600">Now on {NOMES_FORA[luz.modo] ?? `mode ${luz.modo}`}</span>{/if}
+      {:else}<Ack a={ack.latEfeito} />{/if}
+    </div>
+
+    <div bind:this={painel} id="painel" role="tabpanel" aria-labelledby={aba === 'keys' ? 'tab-keys' : 'tab-side'} class="painel">
       {#if aba === 'keys'}
         <!-- key light effects -->
         <section aria-labelledby="efTit" class="min-w-0">
-          <div class="mb-3 flex items-center gap-2">
-            <h2 id="efTit" class="text-[15px] font-semibold">Effect</h2>
-            <Ack a={ack.luzEfeito} />
-            {#if !ef && !apagada}<span class="text-[13px] text-slate-600">Now on {NOMES_FORA[luz.modo] ?? `mode ${luz.modo}`}</span>{/if}
-          </div>
+          <h2 id="efTit" class="sr-only">Key effect</h2>
           <div class="grade" role="radiogroup" aria-labelledby="efTit">
             {#each EFEITOS as e, i (e.m)}
               {@const on = i === selEfeito}
@@ -414,13 +425,8 @@
             <div class="linha">
               <span id="stTit" class="rot">Style</span>
               <div class="flex items-center gap-2">
-                <div class="seg" style="--n: 3" role="radiogroup" aria-labelledby="stTit">
-                  <span class="ind" style="transform: translateX({estilo * 100}%)" aria-hidden="true"></span>
-                  {#each ESTILOS as nome, i}
-                    <label><input type="radio" name="estilo" class="sr-only" checked={estilo === i}
-                                  onchange={() => mudarLuz('luz', { opcao: (i << 4) | (luz.opcao & 15) }, 'luzEstilo')}>{nome}</label>
-                  {/each}
-                </div>
+                <Segmentado opcoes={ESTILOS.map((rotulo, v) => ({ v, rotulo }))} valor={estilo} rotuloId="stTit"
+                            aoEscolher={i => mudarLuz('luz', { opcao: (i << 4) | (luz.opcao & 15) }, 'luzEstilo')} />
                 <Ack a={ack.luzEstilo} />
               </div>
             </div>
@@ -518,10 +524,7 @@
       {:else}
         <!-- side strip -->
         <section aria-labelledby="latTit" class="min-w-0">
-          <div class="mb-3 flex items-center gap-2">
-            <h2 id="latTit" class="text-[15px] font-semibold">Effect</h2>
-            <Ack a={ack.latEfeito} />
-          </div>
+          <h2 id="latTit" class="sr-only">Side strip effect</h2>
           <div class="grade" role="radiogroup" aria-labelledby="latTit">
             {#each LATERAIS as e, i (e.m)}
               {@const on = i === selLateral}
@@ -610,13 +613,8 @@
   <div class="linha">
     <span id={id} class="rot">Direction</span>
     <div class="flex items-center gap-2">
-      <div class="seg" style="--n: {nomes.length}" role="radiogroup" aria-labelledby={id}>
-        <span class="ind" style="transform: translateX({Math.min(valor, nomes.length - 1) * 100}%)" aria-hidden="true"></span>
-        {#each nomes as nome, i}
-          <label title={nome}><input type="radio" name={id} class="sr-only" checked={valor === i} aria-label={nome}
-                                     onchange={() => mudar(i)}>{curto?.[i] ?? nome}</label>
-        {/each}
-      </div>
+      <Segmentado opcoes={nomes.map((nome, v) => ({ v, rotulo: curto?.[v] ?? nome, aria: nome, titulo: nome }))}
+                  valor={Math.min(valor, nomes.length - 1)} aoEscolher={mudar} rotuloId={id} />
       <Ack {a} />
     </div>
   </div>
@@ -678,6 +676,15 @@
   .ajustes { border-top: 1px solid #e2e8f0; margin-top: 32px; }
   .linha { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e2e8f0; min-height: 61px; }
   .rot { font-size: 15px; font-weight: 600; }
+  /* text tabs, the size of a section heading; the line under the chosen one */
+  .abas { display: flex; gap: 20px; }
+  .abas button { position: relative; padding: 2px 0 4px; font-size: 15px; font-weight: 600; color: #334155; cursor: pointer; transition: color .2s var(--ease); }
+  .abas button:hover { color: #020617; }
+  .abas button[aria-selected="true"] { color: #020617; }
+  .abas button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #020617;
+                        transform: scaleX(0); transition: transform .25s var(--ease); }
+  .abas button[aria-selected="true"]::after { transform: none; }
+  .abas button:focus-visible { outline: 2px solid #020617; outline-offset: 3px; border-radius: 4px; }
   .nota { font-size: 13px; color: #475569; padding-top: 10px; }
 
   .amostras { display: flex; flex-wrap: wrap; gap: 6px; max-width: 222px; }
@@ -721,14 +728,6 @@
   .cartao .editar:hover { text-decoration-color: #020617; }
   .vazio { display: grid; place-items: center; aspect-ratio: 19.4 / 6.6; border-radius: 6px; background: #e2e8f0; color: #64748b; font-size: 20px; font-weight: 600; }
 
-  .seg { position: relative; justify-self: start; display: inline-grid; grid-template-columns: repeat(var(--n), minmax(48px, auto)); height: 40px; border: 2px solid #020617; border-radius: 8px; overflow: hidden; background: #fff; }
-  .seg .ind { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n)); background: #020617; transition: transform .3s var(--spring); }
-  .seg[role="tablist"] { grid-template-columns: repeat(2, 112px); }
-  .seg label, .seg button { position: relative; display: flex; align-items: center; justify-content: center; padding: 0 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: color .2s var(--ease); }
-  .seg label:has(:checked), .seg button[aria-selected="true"] { color: #fff; }
-  .seg label:has(:focus-visible) { outline: 2px solid #020617; outline-offset: 2px; border-radius: 6px; z-index: 1; }
-  .seg button:focus-visible { outline: 2px solid #020617; outline-offset: 2px; border-radius: 6px; z-index: 1; }
-  .seg:has(label) { grid-template-columns: repeat(var(--n), 1fr); }
 
   .faixa { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; margin: 0; }
   .faixa::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #020617 var(--p), rgba(100,116,139,.28) var(--p)); }

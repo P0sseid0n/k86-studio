@@ -3,6 +3,9 @@
   import { invoke } from '@tauri-apps/api/core';
   import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
   import { S, ui, iniciar, trocarPerfil } from './k86.svelte.js';
+  import Segmentado from './Segmentado.svelte';
+
+  const PERFIS = [1, 2, 3, 4].map(v => ({ v, rotulo: v, aria: `Profile ${v}` }));
 
   const NOME = { cabo: 'Wired', '24g': '2.4G', bt: 'Bluetooth', off: 'Disconnected' };
   const apoio = $derived(
@@ -50,15 +53,7 @@
   {#if !off}
     <div class="flex flex-col gap-1.5">
       <span id="bdPerfil" class="px-1 text-[12px] font-semibold">Profile</span>
-      <div class="trilho relative grid grid-cols-4" role="radiogroup" aria-labelledby="bdPerfil">
-        <span class="ind absolute" style="transform: translateX({(S.perfil - 1) * 100}%)" aria-hidden="true"></span>
-        {#each [1, 2, 3, 4] as n}
-          {@const on = n === S.perfil}
-          <button class="relative h-[28px] rounded-[7px] text-[14px] font-semibold tabular" role="radio" aria-checked={on}
-                  aria-label="Profile {n}" disabled={ui.ocupado || ui.bloqueio} onclick={() => escolher(n)}
-                  style="color: {on ? '#020617' : ui.ocupado || ui.bloqueio ? '#cbd5e1' : '#f8fafc'}">{n}</button>
-        {/each}
-      </div>
+      <Segmentado opcoes={PERFIS} valor={S.perfil} rotuloId="bdPerfil" desligado={ui.ocupado || ui.bloqueio} aoEscolher={escolher} escuro cheio pequeno />
     </div>
   {/if}
 

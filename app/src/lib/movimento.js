@@ -56,3 +56,10 @@ export function voltar(node, { y = -14, duration = 280 } = {}) {
   node.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }],
     { duration, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
+
+// tab switch on the same element: the new content slides in from the side of the chosen tab
+export function deslizar(node, { x = 16, duration = 260 } = {}) {
+  if (!node || reduce) return;
+  node.animate([{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: 'none' }],
+    { duration, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}

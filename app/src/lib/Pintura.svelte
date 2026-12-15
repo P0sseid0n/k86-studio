@@ -7,6 +7,7 @@
   import { layoutTeclas, LARGURA, ALTURA, SETAS, SETA } from './desenho.js';
   import { CORES, cena, hueRgb, nomeRgb, paraLed, daLed } from './luz.js';
   import Ack from './Ack.svelte';
+  import Segmentado from './Segmentado.svelte';
   import Mini from './Mini.svelte';
   import { flip } from 'svelte/animate';
   import { abrir, chegar, flipDur, ease } from './movimento.js';
@@ -258,20 +259,17 @@
   <div class="flex items-baseline justify-between gap-6">
     <h1 class="text-[20px] font-semibold">{ehAnim ? 'Animation' : 'Drawings'}</h1>
     {#if !ehAnim}
-    <div class="seg" role="radiogroup" aria-label="Which drawing" tabindex="-1"
-         onkeydown={e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const j = Math.max(0, Math.min(2, alvo + d)); if (j !== alvo) { tocando = false; livre = null; msg = ''; alvo = j; quadro = 0; } e.currentTarget.querySelectorAll('button')[j].focus(); }}>
-      <span class="ind" style="transform: translateX({alvo * 100}%)" aria-hidden="true"></span>
-      {#each ALVOS as nome, i}
-        <button type="button" role="radio" aria-checked={alvo === i} tabindex={alvo === i ? 0 : -1} onclick={() => { tocando = false; livre = null; msg = ''; alvo = i; quadro = 0; }}>
-          {nome}{#if mudou(i)}<span class="ponto" aria-hidden="true"></span><span class="sr-only"> (not saved)</span>{/if}
-        </button>
-      {/each}
-    </div>
+    <Segmentado opcoes={ALVOS.map((rotulo, v) => ({ v, rotulo }))} valor={alvo} rotulo="Which drawing" conteudo={opDesenho}
+                aoEscolher={i => { tocando = false; livre = null; msg = ''; alvo = i; quadro = 0; }} />
     {/if}
   </div>
   {#if ehAnim && nova}
     <p class="max-w-[640px] text-[15px] text-slate-700">Each frame is a picture of the keys. The keyboard plays them in order, in a loop. Here’s a short example to start from: paint over it, or press + to add the next frame.</p>
   {/if}
+
+  {#snippet opDesenho(o)}
+    {o.rotulo}{#if mudou(o.v)}<span class="ponto" aria-hidden="true"></span><span class="sr-only"> (not saved)</span>{/if}
+  {/snippet}
 
   <div class="editor">
     <!-- tools -->
@@ -488,11 +486,6 @@
   .qd[aria-checked="true"] .nome { color: #020617; font-weight: 600; }
   .qd:focus-visible { outline: 2px solid #020617; outline-offset: 0; }
 
-  .seg { position: relative; display: inline-grid; grid-template-columns: repeat(3, 112px); height: 40px; border: 2px solid #020617; border-radius: 8px; overflow: hidden; background: #fff; }
-  .seg .ind { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / 3); background: #020617; transition: transform .3s var(--spring); }
-  .seg button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 600; white-space: nowrap; transition: color .2s var(--ease); }
-  .seg button[aria-checked="true"] { color: #fff; }
-  .seg button:focus-visible { outline: 2px solid #020617; outline-offset: -4px; border-radius: 6px; }
   .ponto { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
 
   .faixa { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; margin: 0; }

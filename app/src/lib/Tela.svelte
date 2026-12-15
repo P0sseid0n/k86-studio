@@ -3,6 +3,7 @@
   import { invoke } from '@tauri-apps/api/core';
   import { S, ui } from './k86.svelte.js';
   import Ack from './Ack.svelte';
+  import Segmentado from './Segmentado.svelte';
   import TelaAnimada from './TelaAnimada.svelte';
   import { flip } from 'svelte/animate';
   import { surgir, chegar, flipDur, ease, abrir as abrirAltura } from './movimento.js';
@@ -744,13 +745,8 @@
           <div class="linhas">
             <div class="linha">
               <span id="edModo" class="rot">Fit</span>
-              <div class="seg" style="--n: 2" role="radiogroup" aria-labelledby="edModo">
-                <span class="ind" style="transform: translateX({aj?.modo === 'fit' ? 100 : 0}%)" aria-hidden="true"></span>
-                {#each [['fill', 'Fill'], ['fit', 'Whole']] as [v, r]}
-                  <label><input type="radio" name="modo" class="sr-only" value={v} checked={aj?.modo === v} disabled={enviando}
-                                onchange={() => mudar({ modo: v, x: 0, y: 0, zoom: 1 })}>{r}</label>
-                {/each}
-              </div>
+              <Segmentado opcoes={[{ v: 'fill', rotulo: 'Fill' }, { v: 'fit', rotulo: 'Whole' }]} valor={aj?.modo} desligado={enviando}
+                          rotuloId="edModo" aoEscolher={v => mudar({ modo: v, x: 0, y: 0, zoom: 1 })} />
             </div>
             <div class="linha">
               <label for="edZoom" class="rot">Zoom</label>
@@ -786,13 +782,8 @@
                 {#if ehGif}
                   <p class="pt-2 text-[15px] font-semibold">GIF</p>
                 {:else}
-                  <div class="seg" style="--n: 5" role="radiogroup" aria-labelledby="edAlvo" aria-describedby="edAlvoInfo">
-                    <span class="ind" style="transform: translateX({(alvo - 1) * 100}%)" aria-hidden="true"></span>
-                    {#each [1, 2, 3, 4, 5] as v}
-                      <label><input type="radio" name="alvo" class="sr-only" value={v} checked={alvo === v} disabled={enviando}
-                                    aria-label="Image {v}" onchange={() => { alvo = v; resultado = null; }}>{v}</label>
-                    {/each}
-                  </div>
+                  <Segmentado opcoes={[1, 2, 3, 4, 5].map(v => ({ v, rotulo: v, aria: `Image ${v}` }))} valor={alvo} desligado={enviando}
+                              rotuloId="edAlvo" dicaId="edAlvoInfo" aoEscolher={v => { alvo = v; resultado = null; }} />
                 {/if}
                 <p id="edAlvoInfo" class="mt-1.5 truncate text-[13px] text-slate-600">
                   {ehGif ? descreverLugar(0) : `Image ${alvo}: ${descreverLugar(alvo).replace(/^./, c => c.toLowerCase())}`}
@@ -970,13 +961,6 @@
   .linha { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e2e8f0; min-height: 61px; }
   .rot { font-size: 15px; font-weight: 600; }
 
-  .seg { position: relative; justify-self: start; display: inline-grid; grid-template-columns: repeat(var(--n), minmax(44px, auto)); height: 40px; border: 2px solid #020617; border-radius: 8px; overflow: hidden; background: #fff; }
-  .seg .ind { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n)); background: #020617; transition: transform .3s var(--spring); }
-  .seg label { position: relative; display: flex; align-items: center; justify-content: center; padding: 0 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: color .2s var(--ease); }
-  .seg[style*="--n: 2"] { grid-template-columns: repeat(2, 80px); }
-  .seg label:has(:checked) { color: #fff; }
-  .seg label:has(:disabled) { cursor: default; }
-  .seg label:has(:focus-visible) { outline: 2px solid #020617; outline-offset: 2px; border-radius: 6px; z-index: 1; }
 
   .faixa { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; margin: 0; }
   .faixa::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #020617 var(--p), rgba(100,116,139,.28) var(--p)); }

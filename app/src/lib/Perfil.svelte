@@ -2,6 +2,9 @@
   import { onMount } from 'svelte';
   import { S, ui, ack, trocarPerfil, aoEvento, desenho } from './k86.svelte.js';
   import Ack from './Ack.svelte';
+  import Segmentado from './Segmentado.svelte';
+
+  const PERFIS = [1, 2, 3, 4].map(v => ({ v, rotulo: v, aria: `Profile ${v}` }));
 
   let caixa;
   let msg = $state(''), perfilMsg = $state(1), visivel = $state(false);
@@ -53,15 +56,7 @@
     <span id="pfTitulo" class="text-[13px] font-semibold">Profile</span>
     <Ack a={ack.perfil} />
   </div>
-  <div class="trilho relative grid grid-cols-4" role="radiogroup" aria-label="Profile">
-    <span class="ind absolute" style="transform: translateX({(S.perfil - 1) * 100}%)" aria-hidden="true"></span>
-    {#each [1, 2, 3, 4] as n}
-      {@const on = n === S.perfil}
-      <button class="relative h-[34px] rounded-[7px] text-[15px] font-semibold tabular" role="radio" aria-checked={on}
-              aria-label="Profile {n}" disabled={ui.ocupado || ui.bloqueio} onclick={() => escolher(n)}
-              style="color: {on ? '#020617' : ui.ocupado || ui.bloqueio ? '#cbd5e1' : '#f8fafc'}">{n}</button>
-    {/each}
-  </div>
+  <Segmentado opcoes={PERFIS} valor={S.perfil} rotulo="Profile" desligado={ui.ocupado || ui.bloqueio} aoEscolher={escolher} escuro cheio />
   <div class="pf-note mt-2 px-1">
     <p class="apoio text-[13px]" class:off={visivel}>{ui.bloqueio ? 'Can’t change while keys are locked' : 'Key map and Fn layer'}</p>
     <p class="text-[13px] text-slate-50" class:off={!visivel} role="status" aria-live="polite" aria-atomic="true">

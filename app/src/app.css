@@ -108,7 +108,8 @@ svg text { user-select: none; -webkit-user-select: none; }
 .rascunho * { fill: none !important; stroke: #020617 !important; stroke-dasharray: 3 3; }
 .rascunho text, .rascunho image, .rascunho title, .rascunho [fill="transparent"] { display: none; }
 /* isolate: the keyboard that sits behind Screen and Knob (z-index -1, camera.js) does not leave the page */
-.page { isolation: isolate; transition: opacity .26s var(--ease), transform .3s var(--ease); }
+/* stable: the scrollbar coming and going (a taller tab) does not push what is on the right */
+.page { isolation: isolate; scrollbar-gutter: stable; transition: opacity .26s var(--ease), transform .3s var(--ease); }
 .page.out-up { opacity: 0; transform: translateY(-14px); }
 .page.out-down { opacity: 0; transform: translateY(14px); }
 
@@ -145,10 +146,6 @@ svg text { user-select: none; -webkit-user-select: none; }
 .pf-note > * { grid-area: 1 / 1; transition: opacity .22s var(--ease), transform .22s var(--ease); }
 .pf-note .off { opacity: 0; transform: translateY(4px); pointer-events: none; visibility: hidden; transition: opacity .22s var(--ease), transform .22s var(--ease), visibility 0s .22s; }
 
-.trilho { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); border-radius: 10px; padding: 3px; }
-.trilho .ind { inset: 3px auto 3px 3px; width: calc((100% - 6px) / 4); border-radius: 7px; background: #f8fafc; box-shadow: inset 0 -1px 0 #cbd5e1, 0 2px 6px -2px rgba(2,6,23,.6); transition: transform .35s var(--spring); }
-.trilho button { transition: color .2s var(--ease), background .2s var(--ease); }
-.trilho button:hover:not([aria-checked="true"]):not(:disabled) { background: rgba(255,255,255,.06); }
 
 .nav-ind { background: rgba(255,255,255,.94); transition: transform .32s var(--spring); }
 .nav a { display: flex; align-items: center; gap: 10px; transition: color .2s var(--ease), background .2s var(--ease); }

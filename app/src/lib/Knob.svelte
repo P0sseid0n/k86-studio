@@ -3,6 +3,7 @@
   import { S, A, K, ack, aoEvento, lerKnob, mudarKnob, mudarPasso, ligarSaida, gestoKnob, escolherApp, alvoKnob, mesmoApp, nomeApp, nomesSaidas, pedirNomes } from './k86.svelte.js';
   import Pick from './Pick.svelte';
   import Ack from './Ack.svelte';
+  import Segmentado from './Segmentado.svelte';
   import Roll from './Roll.svelte';
   import Icone from './Icone.svelte';
   import { criarGiro } from './giro.js';
@@ -272,12 +273,7 @@
                   aoEscolher={escolherGiro} />
             <!-- the step only applies when the app changes the volume; for Windows volume, Windows decides -->
             <div class="reveal" class:on={giroApp}><div>
-              <div class="step" role="radiogroup" aria-label="Step per notch">
-                <span class="ind" style="transform: translateX({[1, 2, 5].indexOf(K.passo) * 100}%)" aria-hidden="true"></span>
-                {#each [1, 2, 5] as p}
-                  <label><input type="radio" name="passo" value={p} class="sr-only" checked={K.passo === p} onchange={() => mudarPasso(p)}>{p}%</label>
-                {/each}
-              </div>
+              <Segmentado opcoes={[1, 2, 5].map(v => ({ v, rotulo: `${v}%` }))} valor={K.passo} rotulo="Step per notch" aoEscolher={mudarPasso} />
             </div></div>
             <Ack a={ack.knobGiro} />
           </div>
@@ -394,11 +390,6 @@
   .kbd.down { transform: translateY(1px); border-bottom-width: 1px; background: #f1f5f9; }
 
   /* step segmented control */
-  .step { position: relative; display: inline-grid; grid-template-columns: repeat(3, 44px); height: 40px; border: 2px solid #020617; border-radius: 8px; overflow: hidden; background: #fff; }
-  .step .ind { position: absolute; top: 0; bottom: 0; left: 0; width: 44px; background: #020617; transition: transform .3s var(--spring); }
-  .step label { position: relative; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; cursor: pointer; transition: color .2s var(--ease); }
-  .step label:has(:checked) { color: #fff; }
-  .step label:has(:focus-visible) { outline: 2px solid #020617; outline-offset: 2px; border-radius: 6px; z-index: 1; }
 
   .lvl { height: 6px; border-radius: 3px; background: rgba(100,116,139,.22); overflow: hidden; }
   .lvl > i { display: block; height: 100%; border-radius: 3px; background: #020617; transition: width .3s var(--ease), background .25s var(--ease); }
