@@ -119,6 +119,12 @@ svg text { user-select: none; -webkit-user-select: none; }
 /* isolate: the keyboard that sits behind Screen and Knob (z-index -1, camera.js) does not leave the page */
 /* stable: the scrollbar coming and going (a taller tab) does not push what is on the right */
 .page { isolation: isolate; scrollbar-gutter: stable; transition: opacity .26s var(--ease), transform .3s var(--ease); }
+/* the scrollbar starts below the window buttons (App.svelte, h-9 strip over the page) instead of running under Close */
+.page::-webkit-scrollbar-track { margin-top: 40px; }
+/* the page scrolls under that strip: the content fades out there instead, so it does not show behind the buttons.
+   A mask, not a blur: the window is transparent, and a backdrop-filter drew a blurred copy of the veil over the veil,
+   leaving the strip visibly lighter. Fully visible from 40px (the pages' pt-10), so nothing is cut at the top */
+.page { -webkit-mask: linear-gradient(to bottom, transparent 12px, #000 40px); mask: linear-gradient(to bottom, transparent 12px, #000 40px); }
 .page.out-up { opacity: 0; transform: translateY(-14px); }
 .page.out-down { opacity: 0; transform: translateY(14px); }
 
