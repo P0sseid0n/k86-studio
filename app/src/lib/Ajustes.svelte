@@ -106,7 +106,7 @@
   .engrenagem:hover { background: rgba(15,23,42,.07); color: #020617; }
   .engrenagem:active { background: rgba(15,23,42,.12); }
   .engrenagem:focus-visible { outline-offset: -2px; }
-  .engrenagem svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; transition: transform .35s var(--ease); }
+  .engrenagem svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
   .engrenagem:hover svg { transform: rotate(30deg); }
 
   .ajustes { margin: auto; padding: 0; border: 0; background: transparent; overflow: visible; color: #020617;
