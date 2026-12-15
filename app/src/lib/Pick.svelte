@@ -27,11 +27,40 @@
     document.dispatchEvent(new CustomEvent('pick-fechar', { detail: id }));
     aberta = true; teclado = porTecla;
     ativa = Math.max(0, chaves.indexOf(valor));
-    // opens upward when it does not fit below and fits above
+    // opens upward when it does not fit below and fits above; when it fits on neither side, it stays
+    // below and the page scrolls just enough to show the whole list (the button stays in view)
     acima = false; await tick();
     const b = botao.getBoundingClientRect(), h = lista.offsetHeight + 6;
-    acima = b.bottom + h > innerHeight - 8 && b.top - h > 8;
-    lista?.focus();
+    const { topo, base, rolagem } = areaVisivel();
+    const cabeAbaixo = b.bottom + h <= base - 8, cabeAcima = b.top - h >= topo + 8;
+    acima = !cabeAbaixo && cabeAcima;
+    lista?.focus({ preventScroll: true });
+    if (!cabeAbaixo && !cabeAcima && rolagem) {
+      const falta = Math.min(b.bottom + h - (base - 8), b.top - (topo + 8));
+      if (falta <= 0) return;
+      // waits for the list to grow to full size (closed it is shrunk and nudged up): until then the
+      // page has not got the room to scroll yet, and the browser would stop short
+      await new Promise(ok => {
+        const fim = e => { if (e.target === lista && e.propertyName === 'transform') { lista.removeEventListener('transitionend', fim); ok(); } };
+        lista.addEventListener('transitionend', fim);
+        setTimeout(() => { lista.removeEventListener('transitionend', fim); ok(); }, 250);
+      });
+      if (aberta) rolagem.scrollBy({ top: falta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+  // what is visible: the window cut by the nearest scrolling ancestor (the page)
+  function areaVisivel() {
+    let topo = 0, base = innerHeight, rolagem = null;
+    for (let el = caixa.parentElement; el; el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if (oy === 'auto' || oy === 'scroll' || oy === 'hidden') {
+        const r = el.getBoundingClientRect();
+        topo = Math.max(topo, r.top); base = Math.min(base, r.bottom);
+        if (oy !== 'hidden') rolagem = el;
+        break;
+      }
+    }
+    return { topo, base, rolagem };
   }
   function fechar(focarBotao = true) {
     if (!aberta) return;
