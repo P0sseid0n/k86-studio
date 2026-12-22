@@ -26,3 +26,5 @@ updates:
       # Keep `windows` on the version Tauri uses, so only one copy is compiled; bump it with Tauri
       - dependency-name: windows
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: webview2-com
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

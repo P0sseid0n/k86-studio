@@ -6,6 +6,7 @@ mod hid;
 mod inicio;
 mod knob;
 mod musica;
+mod recuperacao;
 mod rodinha;
 mod bloqueio;
 mod teclado;
@@ -517,6 +518,7 @@ pub fn run() {
             let hr = app.handle().clone();
             rodinha::iniciar(move |ev: Value| { let _ = hr.emit("k86", ev); });
             bandeja::criar(app.handle())?;
+            recuperacao::vigiar(app.handle());
             inicio::conferir_caminho();
             // opened by Windows at sign-in: stays in the tray only (the window starts hidden in tauri.conf.json)
             if !inicio::aberto_oculto() {

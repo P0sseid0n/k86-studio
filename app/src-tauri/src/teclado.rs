@@ -1063,6 +1063,9 @@ impl K86 {
         rx.recv_timeout(Duration::from_secs(300)).ok()
     }
 
+    /// Returns once everything already in the queue is done.
+    pub fn esperar_fila(&self) { self.pedir_longo(|_| ()); }
+
     pub fn retrato(&self, desenhos: bool) -> Option<crate::backup::Retrato> {
         self.pedir_longo(move |t| t.retrato(desenhos, "backup")).flatten()
     }

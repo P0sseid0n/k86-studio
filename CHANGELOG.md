@@ -4,6 +4,9 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Fixed
+- The window stayed blank until the app was ended in Task Manager if WebView2 (the Windows component that draws it) was closed while the app was running. The app now restarts by itself, staying in the tray if its window was hidden, and reloads the page if only the page crashed.
+
 ## [1.2.2] - 2026-12-15
 
 ### Fixed

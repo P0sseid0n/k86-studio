@@ -53,6 +53,8 @@ windows = { version = "0.62", features = [
   "Win32_UI_WindowsAndMessaging",
   "Win32_Devices_FunctionDiscovery",
 ] }
+# WebView2 failure events (recuperacao.rs). Same version Tauri uses, like `windows`
+webview2-com = "0.39"
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 
