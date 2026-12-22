@@ -4,6 +4,8 @@ All notable changes to K86 Studio. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-22
+
 ### Fixed
 - The window stayed blank until the app was ended in Task Manager if WebView2 (the Windows component that draws it) was closed while the app was running. The app now restarts by itself, staying in the tray if its window was hidden, and reloads the page if only the page crashed.
 
@@ -66,7 +68,8 @@ First public release.
 - Update notice: checks the latest GitHub release once per launch (can be turned off).
 - Per-user NSIS installer that downloads WebView2 when needed.
 
-[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/P0sseid0n/k86-studio/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/P0sseid0n/k86-studio/compare/v1.1.1...v1.2.0
